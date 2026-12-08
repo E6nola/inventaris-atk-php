@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inventaris ATK — Asset Valuation Dashboard</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%230f766e'/><text x='16' y='21' font-size='12' font-family='sans-serif' font-weight='700' text-anchor='middle' fill='white'>ATK</text></svg>">
+  <link rel="stylesheet" href="demo.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">ATK</div>
+        <div>
+          <div class="brand-title">Inventaris ATK &amp; Valuasi Aset <span class="badge-demo">Live Demo</span></div>
+          <div class="brand-sub">Monitoring Stok &amp; Mutasi Gudang · Mirroring PHP/MySQL (<code>index.php</code>, <code>Gambar/</code>)</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" class="btn btn-secondary" id="btnResetDemo">Reset Demo</button>
+        <button type="button" class="btn btn-outline-teal" id="btnExportCsv">Ekspor CSV</button>
+        <button type="button" class="btn btn-primary" id="btnAddSku">+ Tambah SKU</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-shell">
+    <!-- KPI Row -->
+    <section class="kpi-grid" aria-label="Ringkasan Valuasi Inventaris">
+      <article class="kpi-card">
+        <div class="kpi-label">Total SKU Aktif</div>
+        <div class="kpi-value" id="kpiSkus">0</div>
+        <div class="kpi-meta" id="kpiCategoriesMeta">0 kategori barang</div>
+      </article>
+      <article class="kpi-card">
+        <div class="kpi-label">Total Unit Stok</div>
+        <div class="kpi-value" id="kpiUnits">0</div>
+        <div class="kpi-meta">Akumulasi seluruh gudang</div>
+      </article>
+      <article class="kpi-card kpi-alert-card" id="kpiAlertCard">
+        <div class="kpi-label">Peringatan Stok Rendah</div>
+        <div class="kpi-value" id="kpiLowStock">0</div>
+        <div class="kpi-meta">Perlu pengadaan ulang (reorder)</div>
+      </article>
+      <article class="kpi-card">
+        <div class="kpi-label">Total Valuasi Aset</div>
+        <div class="kpi-value kpi-money" id="kpiValuation">Rp 0</div>
+        <div class="kpi-meta">Nilai persediaan berjalan</div>
+      </article>
+    </section>
+
+    <!-- Chart + Ledger Strip -->
+    <section class="analytics-grid">
+      <article class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>Valuasi Aset per Kategori (Rp)</h2>
+            <p class="panel-desc">Distribusi nilai inventaris ATK yang diperbarui real-time saat mutasi stok</p>
+          </div>
+        </div>
+        <div class="svg-wrap" id="valuationChart"></div>
+      </article>
+
+      <article class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>Log Mutasi Stok Terkini</h2>
+            <p class="panel-desc">Riwayat barang masuk (+) &amp; keluar (-) sesi ini</p>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="btnClearLog">Bersihkan</button>
+        </div>
+        <div class="ledger-list" id="ledgerList"></div>
+      </article>
+    </section>
+
+    <!-- Inventory Table -->
+    <section class="panel table-panel">
+      <div class="toolbar">
+        <div class="search-box">
+          <input type="search" id="searchInput" placeholder="Cari kode SKU, nama barang ATK, atau kategori...">
+        </div>
+        <div class="toolbar-controls">
+          <select id="categoryFilter" aria-label="Filter Kategori">
+            <option value="all">Semua Kategori</option>
+          </select>
+          <button type="button" class="pill" id="btnReorderFilter" aria-pressed="false">Perlu Reorder (0)</button>
+        </div>
+      </div>
+
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Produk &amp; SKU</th>
+              <th>Kategori</th>
+              <th>Stok &amp; Mutasi Cepat</th>
+              <th>Min. Stok</th>
+              <th>Harga Satuan</th>
+              <th>Valuasi</th>
+              <th class="text-right">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="inventoryBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>Arsitektur Asli: PHP + MySQLi Prepared Statements (<code>index.php</code>, <code>tambah.php</code>, <code>edit.php</code>, <code>hapus.php</code>)</span>
+      <span>Tersinkron lokal di <code>localStorage</code></span>
+    </div>
+  </footer>
+
+  <!-- Add / Edit SKU Modal -->
+  <div class="modal-backdrop" id="skuModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="skuModalTitle">
+      <div class="modal-head">
+        <h3 id="skuModalTitle">Tambah SKU Baru</h3>
+        <button type="button" class="icon-close" id="btnCloseSkuModal" aria-label="Tutup">&times;</button>
+      </div>
+      <form id="skuForm" class="modal-body">
+        <input type="hidden" id="skuEditId">
+        <div class="field-row-2">
+          <div class="field">
+            <label for="inputSku">Kode SKU</label>
+            <input type="text" id="inputSku" required placeholder="ATK-015">
+          </div>
+          <div class="field">
+            <label for="inputKategori">Kategori</label>
+            <select id="inputKategori" required>
+              <option value="Kertas & Media">Kertas &amp; Media</option>
+              <option value="Alat Tulis">Alat Tulis</option>
+              <option value="Arsip & Map">Arsip &amp; Map</option>
+              <option value="Perekat & Klip">Perekat &amp; Klip</option>
+              <option value="Peralatan Meja">Peralatan Meja</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="inputNama">Nama Produk ATK</label>
+          <input type="text" id="inputNama" required placeholder="Contoh: Kertas HVS A4 80gsm">
+        </div>
+        <div class="field-row-3">
+          <div class="field">
+            <label for="inputStok">Stok Awal</label>
+            <input type="number" id="inputStok" min="0" value="15" required>
+          </div>
+          <div class="field">
+            <label for="inputMinStok">Min. Stok</label>
+            <input type="number" id="inputMinStok" min="1" value="5" required>
+          </div>
+          <div class="field">
+            <label for="inputHarga">Harga (Rp)</label>
+            <input type="number" id="inputHarga" min="500" step="500" value="45000" required>
+          </div>
+        </div>
+        <div class="field">
+          <label for="inputGambar">Aset Gambar (<code>Gambar/</code>)</label>
+          <select id="inputGambar"></select>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" id="btnCancelSkuModal">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan SKU</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Delete Confirm Modal -->
+  <div class="modal-backdrop" id="deleteModal" hidden>
+    <div class="modal-card modal-sm" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+      <div class="modal-head">
+        <h3 id="deleteModalTitle">Hapus SKU</h3>
+        <button type="button" class="icon-close" id="btnCloseDelete" aria-label="Tutup">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="confirm-text">Yakin ingin menghapus <strong id="deleteTargetName"></strong> dari inventaris?</p>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" id="btnCancelDelete">Batal</button>
+          <button type="button" class="btn btn-danger" id="btnConfirmDelete">Hapus</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="demo.js"></script>
+</body>
+</html>

@@ -1,31 +1,33 @@
 ﻿# Inventaris ATK (PHP & MySQL)
 
-Dashboard inventaris perlengkapan dan alat tulis kantor (ATK) untuk pencatatan barang masuk, pengelolaan stok, dan kalkulasi nilai aset persediaan.
+Dashboard inventaris perlengkapan dan alat tulis kantor (ATK) berbasis **PHP & MySQLi Prepared Statements** untuk pengelolaan stok, pencatatan barang masuk/keluar, dan kalkulasi nilai aset persediaan, lengkap dengan **Live Interactive Demo** di GitHub Pages.
 
-## Fitur Utama
-- **Ringkasan Inventaris**: Statistik total produk, akumulasi stok barang, dan total nilai rupiah aset secara dinamis.
-- **Manajemen Barang (CRUD)**: Input produk baru, pengunggahan foto fisik barang, update data, dan penghapusan produk.
-- **Keamanan Data**: Menggunakan MySQL Prepared Statements untuk mitigasi celah SQL Injection serta sanitasi input form.
-- **Autentikasi Session**: Akses dashboard dibatasi hanya untuk staf/admin yang telah login.
+## Live Interactive Demo
 
-## Teknologi
-- PHP
-- MySQL / MariaDB
-- Prepared Statements (mysqli)
-- CSS Modern
+**[Buka Live Demo (GitHub Pages)](https://e6nola.github.io/inventaris-atk-php/)**
 
-## Panduan Instalasi
-1. Pindahkan folder ke direktori server web (misal: htdocs/inventaris-atk-php).
-2. Buat database inventaris di phpMyAdmin dan import berkas inventaris.sql.
-3. Sesuaikan konfigurasi database jika diperlukan pada config/koneksi.php.
-4. Jalankan melalui browser di:
-   `
+Fitur yang tersedia pada demo interaktif (`index.html`, `demo.css`, `demo.js`):
+- **Ringkasan KPI & Valuasi Aset**: Total SKU, total unit stok, peringatan stok rendah (*Low-Stock Alerts*), dan total valuasi aset (`Rp`).
+- **Grafik SVG Valuasi per Kategori**: Grafik batang horizontal real-time yang terhubung langsung dengan perubahan stok dan harga.
+- **Mutasi Stok Cepat (`+` / `-`) & Ledger Log**: Penyesuaian stok masuk/keluar langsung pada tabel dengan pencatatan riwayat mutasi otomatis.
+- **Filter Pencarian & Reorder + CRUD SKU (`localStorage`)**: Pencarian cepat, filter kategori/stok rendah, manajemen SKU dengan aset gambar `Gambar/`, serta ekspor laporan CSV.
+
+## Arsitektur Asli (PHP + MySQL)
+
+Seluruh kode sumber PHP dan aset gambar tetap dipertahankan utuh:
+- `index.php` — Dashboard utama inventaris & statistik
+- `koneksi.php` — Koneksi database `PWL_ATK`
+- `login.php`, `proses_login.php`, `logout.php` — Autentikasi session admin/staf
+- `tambah.php`, `edit.php`, `hapus.php`, `proses_upload.php` — CRUD produk dan upload foto barang
+- `style.css` — Stylesheet aplikasi PHP
+- `Gambar/` — Koleksi foto produk ATK
+
+## Panduan Instalasi PHP Lokal
+
+1. Salin folder repositori ke direktori server web lokal (`htdocs/inventaris-atk-php`).
+2. Buat database `PWL_ATK` di phpMyAdmin dan siapkan tabel `produk` serta `users`.
+3. Sesuaikan konfigurasi koneksi di `koneksi.php` bila diperlukan.
+4. Akses melalui browser di:
+   ```text
    http://localhost/inventaris-atk-php/
-   `
-"@
-        gitignore = @"
-.vscode/
-.idea/
-*.log
-Thumbs.db
-.DS_Store
+   ```
