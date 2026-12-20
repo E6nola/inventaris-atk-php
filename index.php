@@ -31,114 +31,147 @@ $total_produk = $conn->query("SELECT COUNT(*) as total FROM produk")->fetch_asso
 $total_stok = $conn->query("SELECT SUM(stok) as total FROM produk")->fetch_assoc()['total'] ?? 0;
 $total_nilai = $conn->query("SELECT SUM(stok * harga) as total FROM produk")->fetch_assoc()['total'] ?? 0;
 ?>
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Inventaris ATK - Dashboard</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <title>Inventaris ATK: Dashboard Gudang</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400;6..96,500;6..96,600&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <div class="container">
-        <div class="header">
-            <h1>📦 Inventaris ATK <span>Tugas PWL</span></h1>
+    <header class="masthead">
+        <div class="masthead-inner">
+            <a href="index.php" class="brand-wordmark" aria-label="Stok ATK, beranda inventaris">
+                ST<span class="sn-solar-dot" aria-hidden="true"></span><span class="sr-only">O</span>K ATK
+            </a>
             <div class="header-user">
-                <span class="user-name">👤 <?= htmlspecialchars($_SESSION['username']) ?></span>
-                <a href="logout.php" class="btn btn-danger">🚪 Logout</a>
-                <a href="tambah.php" class="btn btn-primary">+ Tambah Barang</a>
+                <span class="user-badge">Operator: <?= htmlspecialchars($_SESSION['username']) ?></span>
+                <a href="tambah.php" class="btn btn-primary">Tambah Barang</a>
+                <a href="logout.php" class="btn btn-danger">Keluar</a>
             </div>
         </div>
+    </header>
 
+    <main class="container">
         <?php if(isset($_SESSION['success'])): ?>
-            <div class="alert alert-success"><?= htmlspecialchars($_SESSION['success']) ?></div>
+            <div class="alert alert-success" role="status"><?= htmlspecialchars($_SESSION['success']) ?></div>
             <?php unset($_SESSION['success']); ?>
         <?php endif; ?>
 
         <?php if(isset($_SESSION['error'])): ?>
-            <div class="alert alert-danger"><?= htmlspecialchars($_SESSION['error']) ?></div>
+            <div class="alert alert-danger" role="alert"><?= htmlspecialchars($_SESSION['error']) ?></div>
             <?php unset($_SESSION['error']); ?>
         <?php endif; ?>
 
-        <div class="stats">
-            <div class="stat-card">
-                <h3>Total Produk</h3>
-                <div class="value"><?= $total_produk ?></div>
-            </div>
-            <div class="stat-card">
-                <h3>Total Stok</h3>
-                <div class="value"><?= number_format($total_stok) ?></div>
-            </div>
-            <div class="stat-card">
-                <h3>Total Nilai Inventaris</h3>
-                <div class="value rupiah">Rp <?= number_format($total_nilai, 0, ',', '.') ?></div>
-            </div>
-        </div>
+        <section class="hero-section" aria-labelledby="dashboardHeading">
+            <h1 id="dashboardHeading" class="page-title">Inventaris ATK</h1>
 
-        <div class="table-wrapper">
+            <div class="monumental-row">
+                <div>
+                    <span class="monumental-label">Total Nilai Persediaan</span>
+                    <div class="monumental-value sn-tabular">Rp <?= number_format($total_nilai, 0, ',', '.') ?></div>
+                </div>
+                <div class="vertical-tag sn-vertical-rl">PWL MYSQLI</div>
+            </div>
+
+            <div class="stats-strip">
+                <div class="stat-open">
+                    <div class="stat-open-val sn-tabular"><?= number_format($total_produk) ?></div>
+                    <div class="stat-open-label">Total Produk Terdaftar</div>
+                </div>
+                <div class="stat-open">
+                    <div class="stat-open-val sn-tabular"><?= number_format($total_stok) ?></div>
+                    <div class="stat-open-label">Akumulasi Unit Stok</div>
+                </div>
+                <div class="stat-open">
+                    <div class="stat-open-val sn-tabular">Rp <?= number_format($total_nilai, 0, ',', '.') ?></div>
+                    <div class="stat-open-label">Valuasi Gudang</div>
+                </div>
+            </div>
+        </section>
+
+        <section aria-label="Daftar Produk Inventaris">
             <div class="search-bar">
                 <form method="GET" class="search-form">
-                    <input type="text" name="search" class="search-input" placeholder="Cari nama atau kategori..." value="<?= $search ?>">
-                    <button type="submit" class="btn btn-primary">🔍 Cari</button>
+                    <div class="search-field-group">
+                        <label for="searchInput" class="field-label">Cari Nama Produk atau Kategori</label>
+                        <input type="text" id="searchInput" name="search" class="underline-input" placeholder="Ketik kata kunci produk ATK..." value="<?= $search ?>">
+                    </div>
+                    <button type="submit" class="btn btn-primary">Cari Data</button>
                     <?php if($search): ?>
                         <a href="index.php" class="btn btn-secondary">Reset</a>
                     <?php endif; ?>
                 </form>
             </div>
-            <table>
-                <thead>
-                    <tr>
-                        <th>No</th>
-                        <th>Gambar</th>
-                        <th>Nama Produk</th>
-                        <th>Kategori</th>
-                        <th>Stok</th>
-                        <th>Harga</th>
-                        <th>Aksi</th>
-                    </tr>
-                </thead>
-                <tbody>
-    <?php if($result->num_rows > 0): ?>
-        <?php $no = 1; while($row = $result->fetch_assoc()): ?>
-            <tr style="height: 70px;">  <!-- ← TAMBAHKAN INI -->
-                <td style="vertical-align: middle;"><?= $no++ ?></td>
-                <td style="vertical-align: middle;">
-                    <?php if($row['gambar'] && file_exists("Gambar/" . $row['gambar'])): ?>
-                        <img src="Gambar/<?= htmlspecialchars($row['gambar']) ?>" class="gambar-preview">
-                    <?php else: ?>
-                        <div class="gambar-preview" style="background:#2a2a35; display:flex; align-items:center; justify-content:center;">📄</div>
-                    <?php endif; ?>
-                </td>
-                <td style="vertical-align: middle;"><?= htmlspecialchars($row['nama_produk']) ?></td>
-                <td style="vertical-align: middle;"><?= htmlspecialchars($row['kategori']) ?></td>
-                <td style="vertical-align: middle; text-align: center;"><?= number_format($row['stok']) ?></td>
-                <td style="vertical-align: middle; text-align: right;">Rp <?= number_format($row['harga'], 0, ',', '.') ?></td>
-                <td style="vertical-align: middle; text-align: center;">
-                    <div class="action-btns">
-                        <a href="edit.php?id=<?= $row['id'] ?>" class="btn btn-warning">✏️ Edit</a>
-                        <button class="btn btn-danger" onclick="confirmDelete(<?= $row['id'] ?>, '<?= htmlspecialchars($row['nama_produk']) ?>')">🗑️ Hapus</button>
-                    </div>
-                </td>
-            </tr>
-        <?php endwhile; ?>
-    <?php else: ?>
-        <tr>
-            <td colspan="7" class="empty-state">📭 Tidak ada data produk</td>
-        </tr>
-    <?php endif; ?>
-</tbody>
-            </table>
-        </div>
-    </div>
 
-    <div id="deleteModal" class="modal">
+            <div class="table-scroll">
+                <table>
+                    <thead>
+                        <tr>
+                            <th scope="col">No</th>
+                            <th scope="col">Foto</th>
+                            <th scope="col">Nama Produk</th>
+                            <th scope="col">Kategori</th>
+                            <th scope="col" class="col-num">Stok</th>
+                            <th scope="col" class="col-num">Harga</th>
+                            <th scope="col" class="col-num">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    <?php if($result->num_rows > 0): ?>
+                        <?php $no = 1; while($row = $result->fetch_assoc()): ?>
+                            <tr>
+                                <td class="sn-tabular"><?= str_pad((string)$no++, 2, '0', STR_PAD_LEFT) ?></td>
+                                <td>
+                                    <div class="thumb-mat">
+                                        <?php if($row['gambar'] && file_exists("Gambar/" . $row['gambar'])): ?>
+                                            <img src="Gambar/<?= rawurlencode($row['gambar']) ?>" alt="<?= htmlspecialchars($row['nama_produk']) ?>" class="gambar-preview" width="48" height="48">
+                                        <?php else: ?>
+                                            <span class="field-label">N/A</span>
+                                        <?php endif; ?>
+                                    </div>
+                                </td>
+                                <td><strong><?= htmlspecialchars($row['nama_produk']) ?></strong></td>
+                                <td><?= htmlspecialchars($row['kategori']) ?></td>
+                                <td class="col-num sn-tabular"><?= number_format($row['stok']) ?></td>
+                                <td class="col-num sn-tabular">Rp <?= number_format($row['harga'], 0, ',', '.') ?></td>
+                                <td class="col-num">
+                                    <div class="action-btns">
+                                        <a href="edit.php?id=<?= $row['id'] ?>" class="btn btn-warning">Edit</a>
+                                        <button type="button" class="btn btn-danger" onclick="confirmDelete(<?= $row['id'] ?>, <?= htmlspecialchars(json_encode($row['nama_produk']), ENT_QUOTES, 'UTF-8') ?>)">Hapus</button>
+                                    </div>
+                                </td>
+                            </tr>
+                        <?php endwhile; ?>
+                    <?php else: ?>
+                        <tr>
+                            <td colspan="7" class="empty-state">Tidak ada data produk ATK yang ditemukan.</td>
+                        </tr>
+                    <?php endif; ?>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <span>Muhammad Sultan Hafidz Herawan · S1 Sistem Informasi · Fakultas Teknologi Cerdas (FTC) · UDINUS</span>
+            <span>Inventaris ATK · PHP &amp; MySQLi Prepared Statements</span>
+        </div>
+    </footer>
+
+    <div id="deleteModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="deleteModalHeading">
         <div class="modal-content">
-            <p>⚠️ Apakah Anda yakin ingin menghapus <strong id="deleteNama"></strong>?</p>
+            <h2 id="deleteModalHeading" class="form-shell-title" style="font-size:1.375rem;margin-bottom:12px;">Hapus Produk ATK</h2>
+            <p style="margin:0;">Apakah Anda yakin ingin menghapus <strong id="deleteNama"></strong> dari inventaris?</p>
             <div class="modal-buttons">
-                <button class="btn btn-secondary" onclick="closeModal()">Batal</button>
-                <a href="#" id="deleteLink" class="btn btn-danger">Hapus</a>
+                <button type="button" class="btn btn-secondary" onclick="closeModal()">Batal</button>
+                <a href="#" id="deleteLink" class="btn btn-danger-solid">Hapus Permanen</a>
             </div>
         </div>
     </div>
@@ -149,17 +182,21 @@ $total_nilai = $conn->query("SELECT SUM(stok * harga) as total FROM produk")->fe
             document.getElementById('deleteLink').href = 'hapus.php?id=' + id;
             document.getElementById('deleteModal').style.display = 'flex';
         }
-        
+
         function closeModal() {
             document.getElementById('deleteModal').style.display = 'none';
         }
-        
+
         window.onclick = function(event) {
-            let modal = document.getElementById('deleteModal');
-            if (event.target == modal) {
-                modal.style.display = 'none';
+            var modal = document.getElementById('deleteModal');
+            if (event.target === modal) {
+                closeModal();
             }
-        }
+        };
+
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') closeModal();
+        });
     </script>
 </body>
 </html>

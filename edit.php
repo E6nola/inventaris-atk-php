@@ -32,89 +32,111 @@ if (!$produk) {
     exit;
 }
 ?>
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Edit Barang - Inventaris ATK</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <title>Edit Barang: Inventaris ATK</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400;6..96,500;6..96,600&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <div class="container">
-        <div class="form-container">
-            <h2>✏️ Edit Barang</h2>
-            
-            <?php if(isset($_SESSION['error'])): ?>
-                <div class="alert alert-danger"><?= htmlspecialchars($_SESSION['error']) ?></div>
-                <?php unset($_SESSION['error']); ?>
-            <?php endif; ?>
-            
-            <form action="proses_upload.php" method="POST" enctype="multipart/form-data" id="formEdit">
-                <input type="hidden" name="id" value="<?= $produk['id'] ?>">
-                <input type="hidden" name="gambar_lama" value="<?= htmlspecialchars($produk['gambar']) ?>">
-                
-                <div class="form-group">
-                    <label>Nama Produk</label>
-                    <input type="text" name="nama_produk" required value="<?= htmlspecialchars($produk['nama_produk']) ?>">
-                </div>
-                
-                <div class="form-group">
-                    <label>Kategori</label>
-                    <select name="kategori" required>
-                        <option value="">Pilih Kategori</option>
-                        <option value="Alat Tulis" <?= $produk['kategori'] == 'Alat Tulis' ? 'selected' : '' ?>>✏️ Alat Tulis</option>
-                        <option value="Kertas" <?= $produk['kategori'] == 'Kertas' ? 'selected' : '' ?>>📄 Kertas</option>
-                        <option value="Alat Kantor" <?= $produk['kategori'] == 'Alat Kantor' ? 'selected' : '' ?>>📎 Alat Kantor</option>
-                        <option value="Elektronik" <?= $produk['kategori'] == 'Elektronik' ? 'selected' : '' ?>>💻 Elektronik</option>
-                        <option value="Lainnya" <?= $produk['kategori'] == 'Lainnya' ? 'selected' : '' ?>>📦 Lainnya</option>
-                    </select>
-                </div>
-                
-                <div class="form-group">
-                    <label>Stok</label>
-                    <input type="number" name="stok" required min="0" value="<?= $produk['stok'] ?>">
-                </div>
-                
-                <div class="form-group">
-                    <label>Harga (Rp)</label>
-                    <input type="number" name="harga" required min="0" value="<?= $produk['harga'] ?>">
-                </div>
-                
-                <div class="form-group">
-                    <label>Foto Produk</label>
-                    
-                    <?php if($produk['gambar'] && file_exists("Gambar/" . $produk['gambar'])): ?>
-                        <div class="gambar-lama" id="gambarLama">
-                            <p>Gambar saat ini:</p>
-                            <img src="Gambar/<?= htmlspecialchars($produk['gambar']) ?>" alt="Gambar lama">
-                        </div>
-                    <?php endif; ?>
-                    
-                    <div class="upload-area" id="uploadArea">
-                        <div class="upload-icon">📸</div>
-                        <div class="upload-text">
-                            <span>Klik atau tarik gambar baru</span> untuk mengganti
-                        </div>
-                        <input type="file" name="gambar" id="gambarInput" accept="image/jpeg,image/png,image/jpg" style="display: none;">
-                    </div>
-                    
-                    <div class="image-preview" id="imagePreview">
-                        <img id="previewImg" src="#" alt="Preview">
-                        <button type="button" class="btn btn-secondary" style="margin-top: 0.5rem; padding: 0.25rem 0.75rem;" onclick="resetPreview()">Batalkan</button>
-                    </div>
-                    <small>Kosongkan jika tidak ingin mengubah gambar</small>
-                </div>
-                
-                <div class="form-actions">
-                    <button type="submit" name="edit" class="btn btn-primary">💾 Update</button>
-                    <a href="index.php" class="btn btn-secondary">Batal</a>
-                </div>
-            </form>
+    <header class="masthead">
+        <div class="masthead-inner">
+            <a href="index.php" class="brand-wordmark" aria-label="Stok ATK, beranda inventaris">
+                ST<span class="sn-solar-dot" aria-hidden="true"></span><span class="sr-only">O</span>K ATK
+            </a>
+            <a href="index.php" class="btn btn-secondary">Kembali ke Buku Stok</a>
         </div>
-    </div>
+    </header>
+
+    <main class="container">
+        <div class="form-shell">
+            <div class="form-shell-body">
+                <div class="form-shell-head">
+                    <h1 class="form-shell-title">Edit Barang</h1>
+                </div>
+
+                <?php if(isset($_SESSION['error'])): ?>
+                    <div class="alert alert-danger" role="alert"><?= htmlspecialchars($_SESSION['error']) ?></div>
+                    <?php unset($_SESSION['error']); ?>
+                <?php endif; ?>
+
+                <form action="proses_upload.php" method="POST" enctype="multipart/form-data" id="formEdit">
+                    <input type="hidden" name="id" value="<?= $produk['id'] ?>">
+                    <input type="hidden" name="gambar_lama" value="<?= htmlspecialchars($produk['gambar']) ?>">
+
+                    <div class="form-group">
+                        <label for="nama_produk" class="field-label">Nama Produk</label>
+                        <input type="text" id="nama_produk" name="nama_produk" class="underline-input" required value="<?= htmlspecialchars($produk['nama_produk']) ?>">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="kategori" class="field-label">Kategori</label>
+                        <select id="kategori" name="kategori" class="underline-input" required>
+                            <option value="">Pilih Kategori</option>
+                            <option value="Alat Tulis" <?= $produk['kategori'] == 'Alat Tulis' ? 'selected' : '' ?>>Alat Tulis</option>
+                            <option value="Kertas" <?= $produk['kategori'] == 'Kertas' ? 'selected' : '' ?>>Kertas</option>
+                            <option value="Alat Kantor" <?= $produk['kategori'] == 'Alat Kantor' ? 'selected' : '' ?>>Alat Kantor</option>
+                            <option value="Elektronik" <?= $produk['kategori'] == 'Elektronik' ? 'selected' : '' ?>>Elektronik</option>
+                            <option value="Lainnya" <?= $produk['kategori'] == 'Lainnya' ? 'selected' : '' ?>>Lainnya</option>
+                        </select>
+                    </div>
+
+                    <div class="form-row-2">
+                        <div class="form-group">
+                            <label for="stok" class="field-label">Stok</label>
+                            <input type="number" id="stok" name="stok" class="underline-input sn-tabular" required min="0" value="<?= $produk['stok'] ?>">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="harga" class="field-label">Harga (Rp)</label>
+                            <input type="number" id="harga" name="harga" class="underline-input sn-tabular" required min="0" value="<?= $produk['harga'] ?>">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="gambarInput" class="field-label">Foto Produk</label>
+
+                        <?php if($produk['gambar'] && file_exists("Gambar/" . $produk['gambar'])): ?>
+                            <div class="gambar-lama" id="gambarLama">
+                                <span class="field-label" style="display:block;margin-bottom:8px;">Foto Tersimpan Saat Ini</span>
+                                <img src="Gambar/<?= rawurlencode($produk['gambar']) ?>" alt="<?= htmlspecialchars($produk['nama_produk']) ?>">
+                            </div>
+                        <?php endif; ?>
+
+                        <div class="upload-area" id="uploadArea" tabindex="0" role="button" aria-label="Pilih atau tarik gambar baru untuk mengganti">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true">
+                                <line x1="12" y1="17" x2="12" y2="4"/>
+                                <polyline points="6,10 12,4 18,10"/>
+                                <line x1="4" y1="20" x2="20" y2="20"/>
+                            </svg>
+                            <div class="upload-text">Klik atau tarik gambar baru untuk mengganti foto</div>
+                            <input type="file" name="gambar" id="gambarInput" accept="image/jpeg,image/png,image/jpg" style="display: none;">
+                        </div>
+
+                        <div class="image-preview" id="imagePreview">
+                            <img id="previewImg" src="#" alt="Pratinjau foto baru">
+                            <div style="margin-top:12px;">
+                                <button type="button" class="btn btn-secondary" onclick="resetPreview()">Batalkan Penggantian</button>
+                            </div>
+                        </div>
+                        <span class="form-hint">Biarkan kosong apabila tidak ingin mengganti foto produk.</span>
+                    </div>
+                </form>
+            </div>
+
+            <div class="triband-noir-bar">
+                <span class="triband-noir-label">Estimasi Nilai Stok</span>
+                <span class="triband-noir-value sn-tabular" id="estimasiNilai">Rp <?= number_format($produk['stok'] * $produk['harga'], 0, ',', '.') ?></span>
+            </div>
+
+            <button type="submit" form="formEdit" name="edit" class="triband-submit">Perbarui Data Produk</button>
+        </div>
+    </main>
 
     <script>
         const uploadArea = document.getElementById('uploadArea');
@@ -122,9 +144,23 @@ if (!$produk) {
         const imagePreview = document.getElementById('imagePreview');
         const previewImg = document.getElementById('previewImg');
         const gambarLama = document.getElementById('gambarLama');
+        const stokInput = document.getElementById('stok');
+        const hargaInput = document.getElementById('harga');
+        const estimasiEl = document.getElementById('estimasiNilai');
 
-        uploadArea.addEventListener('click', () => {
-            gambarInput.click();
+        function updateEstimate() {
+            const total = (Number(stokInput.value) || 0) * (Number(hargaInput.value) || 0);
+            estimasiEl.textContent = 'Rp ' + Math.round(total).toLocaleString('id-ID');
+        }
+        stokInput.addEventListener('input', updateEstimate);
+        hargaInput.addEventListener('input', updateEstimate);
+
+        uploadArea.addEventListener('click', () => gambarInput.click());
+        uploadArea.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                gambarInput.click();
+            }
         });
 
         uploadArea.addEventListener('dragover', (e) => {
@@ -146,7 +182,7 @@ if (!$produk) {
             }
         });
 
-        gambarInput.addEventListener('change', (e) => {
+        gambarInput.addEventListener('change', () => {
             if (gambarInput.files && gambarInput.files[0]) {
                 previewImage(gambarInput.files[0]);
             }
@@ -161,7 +197,7 @@ if (!$produk) {
                 if (gambarLama) {
                     gambarLama.style.display = 'none';
                 }
-            }
+            };
             reader.readAsDataURL(file);
         }
 
