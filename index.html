@@ -3,185 +3,366 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Inventaris ATK — Asset Valuation Dashboard</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%230f766e'/><text x='16' y='21' font-size='12' font-family='sans-serif' font-weight='700' text-anchor='middle' fill='white'>ATK</text></svg>">
+  <title>Inventaris ATK: Valuasi Aset &amp; Kontrol Stok Gudang</title>
+  <meta name="description" content="Sistem inventaris alat tulis kantor, pemantauan stok minimum, katalog foto produk, dan valuasi aset gudang berbasis PHP dan MySQLi.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%230A0A0A'/><circle cx='16' cy='16' r='9' fill='%23F8D028'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;0,6..96,600;1,6..96,400&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="demo.css">
 </head>
-<body>
-  <header class="topbar">
-    <div class="container topbar-inner">
-      <div class="brand">
-        <div class="brand-mark" aria-hidden="true">ATK</div>
-        <div>
-          <div class="brand-title">Inventaris ATK &amp; Valuasi Aset <span class="badge-demo">Live Demo</span></div>
-          <div class="brand-sub">Monitoring Stok &amp; Mutasi Gudang · Mirroring PHP/MySQL (<code>index.php</code>, <code>Gambar/</code>)</div>
-        </div>
+<body id="top">
+  <a href="#mainContent" class="skip-link">Lewati ke konten utama</a>
+
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="masthead-left">
+        <a href="#top" class="brand-wordmark" aria-label="Stok ATK, beranda inventaris">
+          ST<span class="sn-solar-dot" aria-hidden="true"></span><span class="sr-only">O</span>K ATK
+        </a>
+        <span class="masthead-rule" aria-hidden="true"></span>
+        <nav class="primary-nav" aria-label="Navigasi Utama">
+          <a href="#sectionValuasi" class="nav-link">Valuasi</a>
+          <a href="#sectionKatalog" class="nav-link">Katalog</a>
+          <a href="#sectionAnalitik" class="nav-link">Kategori</a>
+          <a href="#sectionMutasi" class="nav-link">Mutasi</a>
+        </nav>
       </div>
-      <div class="topbar-actions">
-        <button type="button" class="btn btn-secondary" id="btnResetDemo">Reset Demo</button>
-        <button type="button" class="btn btn-outline-teal" id="btnExportCsv">Ekspor CSV</button>
-        <button type="button" class="btn btn-primary" id="btnAddSku">+ Tambah SKU</button>
+
+      <div class="masthead-actions">
+        <button type="button" class="btn-hairline" id="btnPrintReport">Cetak</button>
+        <button type="button" class="btn-hairline" id="btnExportCsv">Ekspor CSV</button>
+        <button type="button" class="btn-hairline btn-hairline-ink" id="btnResetDemo">Reset Demo</button>
       </div>
     </div>
   </header>
 
-  <main class="container main-shell">
-    <!-- KPI Row -->
-    <section class="kpi-grid" aria-label="Ringkasan Valuasi Inventaris">
-      <article class="kpi-card">
-        <div class="kpi-label">Total SKU Aktif</div>
-        <div class="kpi-value" id="kpiSkus">0</div>
-        <div class="kpi-meta" id="kpiCategoriesMeta">0 kategori barang</div>
-      </article>
-      <article class="kpi-card">
-        <div class="kpi-label">Total Unit Stok</div>
-        <div class="kpi-value" id="kpiUnits">0</div>
-        <div class="kpi-meta">Akumulasi seluruh gudang</div>
-      </article>
-      <article class="kpi-card kpi-alert-card" id="kpiAlertCard">
-        <div class="kpi-label">Peringatan Stok Rendah</div>
-        <div class="kpi-value" id="kpiLowStock">0</div>
-        <div class="kpi-meta">Perlu pengadaan ulang (reorder)</div>
-      </article>
-      <article class="kpi-card">
-        <div class="kpi-label">Total Valuasi Aset</div>
-        <div class="kpi-value kpi-money" id="kpiValuation">Rp 0</div>
-        <div class="kpi-meta">Nilai persediaan berjalan</div>
-      </article>
-    </section>
+  <main id="mainContent" class="phi-workspace">
+    <!-- LEFT 61.8%: Daylight Office Supply Broadsheet -->
+    <div class="broadsheet-col" data-surface="light">
+      <section id="sectionValuasi" class="hero-broadsheet" aria-labelledby="pageTitle">
+        <div class="hero-header-row">
+          <h1 id="pageTitle" class="broadsheet-h1">Inventaris ATK</h1>
+          <span class="hero-edition-stamp sn-tabular" id="heroStamp">Gudang Utama · PHP &amp; MySQLi Mirror</span>
+        </div>
 
-    <!-- Chart + Ledger Strip -->
-    <section class="analytics-grid">
-      <article class="panel">
-        <div class="panel-head">
-          <div>
-            <h2>Valuasi Aset per Kategori (Rp)</h2>
-            <p class="panel-desc">Distribusi nilai inventaris ATK yang diperbarui real-time saat mutasi stok</p>
+        <div class="monumental-stage">
+          <div class="monumental-figure-group">
+            <div class="monumental-value-block">
+              <span class="monumental-label">Total Valuasi Persediaan Berjalan</span>
+              <div class="monumental-number sn-tabular" id="kpiValuation">Rp 0</div>
+            </div>
+            <div class="vertical-status-tag sn-vertical-rl sn-tabular" id="heroStatusTag" aria-live="polite">NOMINAL</div>
+          </div>
+          <div class="ring-accent-box" aria-hidden="true">
+            <div class="ring-accent-circle"></div>
           </div>
         </div>
-        <div class="svg-wrap" id="valuationChart"></div>
-      </article>
 
-      <article class="panel">
-        <div class="panel-head">
-          <div>
-            <h2>Log Mutasi Stok Terkini</h2>
-            <p class="panel-desc">Riwayat barang masuk (+) &amp; keluar (-) sesi ini</p>
+        <div class="open-metrics-strip" aria-label="Ringkasan Kuantitas Gudang">
+          <div class="open-metric">
+            <div class="open-metric-value sn-tabular" id="kpiSkus">0</div>
+            <div class="open-metric-label">SKU Aktif</div>
+            <div class="open-metric-sub" id="kpiCategoriesMeta">0 kategori barang</div>
           </div>
-          <button type="button" class="btn btn-secondary btn-sm" id="btnClearLog">Bersihkan</button>
+          <div class="open-metric">
+            <div class="open-metric-value sn-tabular" id="kpiUnits">0</div>
+            <div class="open-metric-label">Total Unit Stok</div>
+            <div class="open-metric-sub">Akumulasi seluruh rak gudang</div>
+          </div>
+          <div class="open-metric">
+            <div class="open-metric-value sn-tabular">
+              <span class="status-dot status-dot-solar" id="kpiAlertDot" aria-hidden="true"></span>
+              <span id="kpiLowStock">0</span>
+            </div>
+            <div class="open-metric-label">Perlu Reorder</div>
+            <div class="open-metric-sub" id="kpiLowStockMeta">Pantauan stok minimum</div>
+          </div>
         </div>
-        <div class="ledger-list" id="ledgerList"></div>
-      </article>
-    </section>
+      </section>
 
-    <!-- Inventory Table -->
-    <section class="panel table-panel">
-      <div class="toolbar">
-        <div class="search-box">
-          <input type="search" id="searchInput" placeholder="Cari kode SKU, nama barang ATK, atau kategori...">
+      <!-- Swiss Proportional Stock Tape -->
+      <section class="tape-section" aria-labelledby="tapeHeading">
+        <div class="tape-head">
+          <div>
+            <h2 id="tapeHeading" class="section-heading">Komposisi Kesehatan Stok</h2>
+            <p class="section-caption">Proporsi SKU berdasarkan ambang batas minimum. Pilih segmen untuk menyaring daftar barang.</p>
+          </div>
         </div>
-        <div class="toolbar-controls">
-          <select id="categoryFilter" aria-label="Filter Kategori">
-            <option value="all">Semua Kategori</option>
-          </select>
-          <button type="button" class="pill" id="btnReorderFilter" aria-pressed="false">Perlu Reorder (0)</button>
+
+        <div class="proportional-tape" id="stockTape" role="img" aria-label="Proporsi stok tersedia, menipis, dan habis"></div>
+        <div class="tape-legend" id="stockTapeLegend" role="group" aria-label="Filter status ketersediaan stok"></div>
+      </section>
+
+      <!-- Catalog & Ledger Section -->
+      <section id="sectionKatalog" class="catalog-section" aria-labelledby="catalogHeading">
+        <div class="catalog-head">
+          <div>
+            <h2 id="catalogHeading" class="section-heading">Katalog &amp; Buku Stok</h2>
+            <p class="section-caption">Foto produk aktual direktori <code>Gambar/</code> dan penyesuaian mutasi cepat.</p>
+          </div>
+
+          <div class="view-switcher" role="group" aria-label="Mode tampilan inventaris">
+            <button type="button" class="view-btn" id="btnViewGallery" aria-pressed="true">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true">
+                <rect x="1" y="1" width="5" height="5"/>
+                <rect x="8" y="1" width="5" height="5"/>
+                <rect x="1" y="8" width="5" height="5"/>
+                <rect x="8" y="8" width="5" height="5"/>
+              </svg>
+              Galeri Foto
+            </button>
+            <button type="button" class="view-btn" id="btnViewLedger" aria-pressed="false">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true">
+                <line x1="1" y1="3" x2="13" y2="3"/>
+                <line x1="1" y1="7" x2="13" y2="7"/>
+                <line x1="1" y1="11" x2="13" y2="11"/>
+              </svg>
+              Buku Stok
+            </button>
+          </div>
+        </div>
+
+        <div class="catalog-toolbar">
+          <div class="search-field">
+            <label for="searchInput" class="field-label">Pencarian SKU, Nama Produk, atau Kategori</label>
+            <div class="search-input-wrap">
+              <svg class="search-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true">
+                <circle cx="7" cy="7" r="5"/>
+                <line x1="10.8" y1="10.8" x2="14.5" y2="14.5"/>
+              </svg>
+              <input type="search" id="searchInput" class="sn-input-underline" placeholder="Ketik ATK-001, Kertas HVS, atau Alat Tulis...">
+            </div>
+          </div>
+
+          <div class="disc-row">
+            <div class="category-discs" id="categoryDiscs" role="group" aria-label="Filter kategori produk ATK"></div>
+            <button type="button" class="disc-btn disc-btn-reorder" id="btnReorderFilter" aria-pressed="false">
+              <span class="status-dot status-dot-solar" aria-hidden="true"></span>
+              <span id="reorderBtnText">Perlu Reorder (0)</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="result-count-bar sn-tabular" id="resultCountBar" aria-live="polite"></div>
+
+        <!-- Sharp 0px ATK Photo Matrix -->
+        <div class="photo-matrix" id="inventoryGallery"></div>
+
+        <!-- Open 1px Hairline Stock Ledger -->
+        <div class="table-scroll" id="inventoryLedgerWrap" hidden>
+          <table class="ledger-table">
+            <thead>
+              <tr>
+                <th scope="col">Produk &amp; SKU</th>
+                <th scope="col">Kategori</th>
+                <th scope="col">Stok &amp; Mutasi</th>
+                <th scope="col" class="col-num">Min</th>
+                <th scope="col" class="col-num">Harga</th>
+                <th scope="col" class="col-num">Valuasi</th>
+                <th scope="col" class="col-num">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="inventoryBody"></tbody>
+          </table>
+        </div>
+
+        <!-- Accessible Empty State -->
+        <div class="empty-state-block" id="emptyStateBlock" hidden>
+          <div class="empty-ring" aria-hidden="true"></div>
+          <h3 class="empty-title">Tidak ada barang ATK yang cocok</h3>
+          <p class="empty-desc">Ubah kata kunci pencarian, kategori, atau nonaktifkan penyaring reorder untuk melihat seluruh stok gudang.</p>
+          <button type="button" class="btn-hairline btn-hairline-ink" id="btnResetFilters">Tampilkan Semua SKU</button>
+        </div>
+      </section>
+
+      <!-- Daylight Category Valuation Chart -->
+      <section id="sectionAnalitik" class="analytics-section" aria-labelledby="chartHeading">
+        <h2 id="chartHeading" class="section-heading">Valuasi Aset per Kategori</h2>
+        <p class="section-caption">Distribusi nilai persediaan berjalan dalam Rupiah. Diperbarui otomatis setiap kali terjadi mutasi stok.</p>
+
+        <div class="chart-mat" id="valuationChart"></div>
+
+        <details class="chart-fallback">
+          <summary>Lihat Ringkasan Tabel Valuasi Kategori</summary>
+          <table class="fallback-table" aria-label="Tabel data valuasi per kategori">
+            <thead>
+              <tr>
+                <th scope="col">Kategori</th>
+                <th scope="col">Jumlah SKU</th>
+                <th scope="col">Total Valuasi</th>
+              </tr>
+            </thead>
+            <tbody id="valuationFallbackBody"></tbody>
+          </table>
+        </details>
+      </section>
+
+      <!-- Open 1px Hairline Mutation Ledger -->
+      <section id="sectionMutasi" class="mutation-section" aria-labelledby="mutationHeading">
+        <div class="mutation-head">
+          <div>
+            <h2 id="mutationHeading" class="section-heading">Log Mutasi Stok Terkini</h2>
+            <p class="section-caption">Catatan barang masuk (+) dan keluar (-) selama sesi operasional.</p>
+          </div>
+          <button type="button" class="btn-hairline btn-compact" id="btnClearLog">Bersihkan Log</button>
+        </div>
+
+        <ol class="mutation-list" id="ledgerList"></ol>
+      </section>
+    </div>
+
+    <!-- RIGHT 38.2%: Tri-Band Stock Requisition & SKU Editor Column -->
+    <aside class="triband-col" aria-labelledby="editorHeading">
+      <!-- Band 1: Pure White Editorial Form & Photo Selector -->
+      <div class="triband-form-band" data-surface="light">
+        <div class="triband-head">
+          <h2 id="editorHeading" class="triband-h2">Tambah SKU Baru</h2>
+          <button type="button" class="btn-hairline btn-compact" id="btnCancelEdit" hidden>Batal Edit</button>
+        </div>
+
+        <div class="error-summary" id="formErrorSummary" role="alert" tabindex="-1" hidden>
+          <p class="error-summary-title">Periksa kembali isian formulir:</p>
+          <ul id="formErrorList"></ul>
+        </div>
+
+        <div class="preview-stage">
+          <img id="previewPhoto" src="Gambar/kertas%20a4.png" alt="Pratinjau foto produk ATK terpilih" width="320" height="180" fetchpriority="high">
+          <div class="preview-edge-tag sn-vertical-rl sn-tabular" id="previewPriceTag">Rp 45K</div>
+        </div>
+
+        <form id="skuForm" class="sku-form" novalidate>
+          <input type="hidden" id="skuEditId" value="">
+
+          <div class="form-grid-2">
+            <div class="form-field">
+              <label for="inputSku" class="field-label">Kode SKU</label>
+              <input type="text" id="inputSku" class="sn-input-underline" required placeholder="ATK-018">
+            </div>
+            <div class="form-field">
+              <label for="inputKategori" class="field-label">Kategori</label>
+              <select id="inputKategori" class="sn-input-underline" required>
+                <option value="Kertas & Media">Kertas &amp; Media</option>
+                <option value="Alat Tulis">Alat Tulis</option>
+                <option value="Arsip & Map">Arsip &amp; Map</option>
+                <option value="Perekat & Klip">Perekat &amp; Klip</option>
+                <option value="Peralatan Meja">Peralatan Meja</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label for="inputNama" class="field-label">Nama Produk ATK</label>
+            <input type="text" id="inputNama" class="sn-input-underline" required placeholder="Contoh: Kertas HVS A4 80gsm (Rim)">
+          </div>
+
+          <div class="form-grid-3">
+            <div class="form-field">
+              <label for="inputStok" class="field-label">Stok</label>
+              <input type="number" id="inputStok" class="sn-input-underline sn-tabular" min="0" value="15" required>
+            </div>
+            <div class="form-field">
+              <label for="inputMinStok" class="field-label">Min. Stok</label>
+              <input type="number" id="inputMinStok" class="sn-input-underline sn-tabular" min="1" value="5" required>
+            </div>
+            <div class="form-field">
+              <label for="inputHarga" class="field-label">Harga (Rp)</label>
+              <input type="number" id="inputHarga" class="sn-input-underline sn-tabular" min="500" step="500" value="45000" required>
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-field">
+              <label for="inputGambar" class="field-label">Foto Katalog</label>
+              <select id="inputGambar" class="sn-input-underline"></select>
+            </div>
+
+            <div class="form-field">
+              <label for="inputFileGambar" class="field-label">Unggah Foto Lokal</label>
+              <div class="upload-row">
+                <button type="button" id="btnTriggerUpload" class="upload-trigger">
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true">
+                    <line x1="7" y1="10" x2="7" y2="2"/>
+                    <polyline points="3.5,5.5 7,2 10.5,5.5"/>
+                    <line x1="2" y1="12" x2="12" y2="12"/>
+                  </svg>
+                  Pilih
+                </button>
+                <input type="file" id="inputFileGambar" class="sr-only" accept="image/png,image/jpeg,image/webp">
+                <span class="upload-filename" id="uploadFileName">Aset katalog</span>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <!-- Band 2: Ink Black [24,24,0,0] Stock Summary & Restock Alert Slab -->
+      <div class="triband-noir-slab" data-surface="noir">
+        <div class="noir-slab-head">
+          <h3 class="noir-slab-title">Ringkasan &amp; Pengadaan Cepat</h3>
+          <span class="noir-alert-pill sn-tabular" id="noirAlertPill">
+            <span class="status-dot status-dot-solar" aria-hidden="true"></span>
+            <span id="noirReorderCount">0 Perlu Restock</span>
+          </span>
+        </div>
+
+        <ul class="restock-queue" id="restockQueue" aria-label="Daftar SKU prioritas restock"></ul>
+
+        <div class="noir-summary-rows">
+          <div class="noir-row">
+            <span class="noir-row-label">Nilai Form Aktif</span>
+            <span class="noir-row-val sn-tabular" id="draftLineValuation">Rp 675.000</span>
+          </div>
+          <div class="noir-row">
+            <span class="noir-row-label">Total Unit Gudang</span>
+            <span class="noir-row-val sn-tabular" id="noirTotalUnits">0 Unit</span>
+          </div>
+        </div>
+
+        <div class="noir-total-row">
+          <span class="noir-total-label">Valuasi Aset</span>
+          <span class="noir-total-val sn-tabular" id="tribandTotalValuation">Rp 0</span>
         </div>
       </div>
 
-      <div class="table-scroll">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>Produk &amp; SKU</th>
-              <th>Kategori</th>
-              <th>Stok &amp; Mutasi Cepat</th>
-              <th>Min. Stok</th>
-              <th>Harga Satuan</th>
-              <th>Valuasi</th>
-              <th class="text-right">Aksi</th>
-            </tr>
-          </thead>
-          <tbody id="inventoryBody"></tbody>
-        </table>
-      </div>
-    </section>
+      <!-- Band 3: Full-Width Sunburst Yellow Primary CTA Slab -->
+      <button type="submit" form="skuForm" class="triband-cta" id="btnSubmitSku">
+        <span id="submitCtaLabel">Simpan Produk ATK</span>
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+          <line x1="2.5" y1="11.5" x2="11.5" y2="2.5"/>
+          <polyline points="5,2.5 11.5,2.5 11.5,9"/>
+        </svg>
+      </button>
+    </aside>
   </main>
 
-  <footer class="footer">
-    <div class="container footer-inner">
-      <span>Arsitektur Asli: PHP + MySQLi Prepared Statements (<code>index.php</code>, <code>tambah.php</code>, <code>edit.php</code>, <code>hapus.php</code>)</span>
-      <span>Tersinkron lokal di <code>localStorage</code></span>
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <span class="footer-identity">Muhammad Sultan Hafidz Herawan</span> · S1 Sistem Informasi · Fakultas Teknologi Cerdas (FTC) · UDINUS
+      </div>
+      <div>
+        Backend Asli: <span class="footer-code">PHP + MySQLi</span> (<span class="footer-code">index.php</span>, <span class="footer-code">tambah.php</span>, <span class="footer-code">edit.php</span>, <span class="footer-code">hapus.php</span>) · Sinkronisasi <span class="footer-code">localStorage</span>
+      </div>
     </div>
   </footer>
 
-  <!-- Add / Edit SKU Modal -->
-  <div class="modal-backdrop" id="skuModal" hidden>
-    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="skuModalTitle">
-      <div class="modal-head">
-        <h3 id="skuModalTitle">Tambah SKU Baru</h3>
-        <button type="button" class="icon-close" id="btnCloseSkuModal" aria-label="Tutup">&times;</button>
-      </div>
-      <form id="skuForm" class="modal-body">
-        <input type="hidden" id="skuEditId">
-        <div class="field-row-2">
-          <div class="field">
-            <label for="inputSku">Kode SKU</label>
-            <input type="text" id="inputSku" required placeholder="ATK-015">
-          </div>
-          <div class="field">
-            <label for="inputKategori">Kategori</label>
-            <select id="inputKategori" required>
-              <option value="Kertas & Media">Kertas &amp; Media</option>
-              <option value="Alat Tulis">Alat Tulis</option>
-              <option value="Arsip & Map">Arsip &amp; Map</option>
-              <option value="Perekat & Klip">Perekat &amp; Klip</option>
-              <option value="Peralatan Meja">Peralatan Meja</option>
-            </select>
-          </div>
-        </div>
-        <div class="field">
-          <label for="inputNama">Nama Produk ATK</label>
-          <input type="text" id="inputNama" required placeholder="Contoh: Kertas HVS A4 80gsm">
-        </div>
-        <div class="field-row-3">
-          <div class="field">
-            <label for="inputStok">Stok Awal</label>
-            <input type="number" id="inputStok" min="0" value="15" required>
-          </div>
-          <div class="field">
-            <label for="inputMinStok">Min. Stok</label>
-            <input type="number" id="inputMinStok" min="1" value="5" required>
-          </div>
-          <div class="field">
-            <label for="inputHarga">Harga (Rp)</label>
-            <input type="number" id="inputHarga" min="500" step="500" value="45000" required>
-          </div>
-        </div>
-        <div class="field">
-          <label for="inputGambar">Aset Gambar (<code>Gambar/</code>)</label>
-          <select id="inputGambar"></select>
-        </div>
-        <div class="modal-actions">
-          <button type="button" class="btn btn-secondary" id="btnCancelSkuModal">Batal</button>
-          <button type="submit" class="btn btn-primary">Simpan SKU</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- Delete Confirm Modal -->
+  <!-- Destructive Confirmation Modal (16px ONLY) -->
   <div class="modal-backdrop" id="deleteModal" hidden>
-    <div class="modal-card modal-sm" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
       <div class="modal-head">
-        <h3 id="deleteModalTitle">Hapus SKU</h3>
-        <button type="button" class="icon-close" id="btnCloseDelete" aria-label="Tutup">&times;</button>
+        <h2 id="deleteModalTitle" class="modal-title">Hapus Produk ATK</h2>
+        <button type="button" class="modal-close-btn" id="btnCloseDelete" aria-label="Tutup dialog hapus">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true">
+            <line x1="2" y1="2" x2="12" y2="12"/>
+            <line x1="12" y1="2" x2="2" y2="12"/>
+          </svg>
+        </button>
       </div>
-      <div class="modal-body">
-        <p class="confirm-text">Yakin ingin menghapus <strong id="deleteTargetName"></strong> dari inventaris?</p>
-        <div class="modal-actions">
-          <button type="button" class="btn btn-secondary" id="btnCancelDelete">Batal</button>
-          <button type="button" class="btn btn-danger" id="btnConfirmDelete">Hapus</button>
-        </div>
+      <p class="modal-copy">Anda yakin ingin menghapus <strong id="deleteTargetName"></strong> secara permanen dari buku stok inventaris?</p>
+      <div class="modal-actions">
+        <button type="button" class="btn-hairline" id="btnCancelDelete">Batal</button>
+        <button type="button" class="btn-destructive-solid" id="btnConfirmDelete">Hapus Permanen</button>
       </div>
     </div>
   </div>
