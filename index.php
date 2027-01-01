@@ -39,14 +39,14 @@ $total_nilai = $conn->query("SELECT SUM(stok * harga) as total FROM produk")->fe
     <title>Inventaris ATK: Dashboard Gudang</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400;6..96,500;6..96,600&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <header class="masthead">
         <div class="masthead-inner">
             <a href="index.php" class="brand-wordmark" aria-label="Stok ATK, beranda inventaris">
-                ST<span class="sn-solar-dot" aria-hidden="true"></span><span class="sr-only">O</span>K ATK
+                STOK ATK
             </a>
             <div class="header-user">
                 <span class="user-badge">Operator: <?= htmlspecialchars($_SESSION['username']) ?></span>

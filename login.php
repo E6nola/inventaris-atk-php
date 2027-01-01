@@ -20,13 +20,13 @@ if (isset($_SESSION['logged_in']) && $_SESSION['logged_in'] === true) {
     <title>Masuk Operator: Inventaris ATK</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400;6..96,500;6..96,600&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <main class="auth-split">
         <section class="auth-solar-panel" aria-label="Identitas Sistem Inventaris">
-            <div class="brand-wordmark">ST<span class="sn-solar-dot" style="background-color:#FFFFFF;" aria-hidden="true"></span><span class="sr-only">O</span>K ATK</div>
+            <div class="brand-wordmark">STOK ATK</div>
             <div>
                 <h1 class="auth-solar-title">Inventaris ATK</h1>
                 <p class="auth-solar-copy">Sistem pencatatan stok, katalog foto produk, dan valuasi aset gudang berbasis PHP dan MySQLi Prepared Statements.</p>

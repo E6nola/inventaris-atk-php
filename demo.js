@@ -470,13 +470,13 @@
         const y = padT + idx * rowH;
         const barW = Math.max(6, (val / maxVal) * barMaxW);
         const isTop = idx === 0;
-        const barFill = isTop ? "#F8D028" : "#0A0A0A";
-        const barStroke = isTop ? "#0A0A0A" : "none";
+        const barFill = isTop ? "#1D1D1F" : "#1D1D1F";
+        const barStroke = isTop ? "#1D1D1F" : "none";
         return `
-          <text x="0" y="${y + 20}" font-size="12" font-family="Jost, sans-serif" font-weight="${isTop ? "600" : "500"}" fill="#0A0A0A">${escapeHtml(cat)}</text>
-          <rect x="${labelW}" y="${y + 6}" width="${barMaxW}" height="18" fill="#DFE1DD" />
+          <text x="0" y="${y + 20}" font-size="12" font-family="Plus Jakarta Sans, sans-serif" font-weight="${isTop ? "600" : "500"}" fill="#1D1D1F">${escapeHtml(cat)}</text>
+          <rect x="${labelW}" y="${y + 6}" width="${barMaxW}" height="18" fill="#EFEFF2" />
           <rect x="${labelW}" y="${y + 6}" width="${barW.toFixed(1)}" height="18" fill="${barFill}" stroke="${barStroke}" stroke-width="${isTop ? "1" : "0"}" />
-          <text x="${W}" y="${y + 20}" text-anchor="end" font-size="12" font-family="Jost, sans-serif" font-weight="600" fill="#0A0A0A">${formatRupiah(val)}</text>
+          <text x="${W}" y="${y + 20}" text-anchor="end" font-size="12" font-family="Plus Jakarta Sans, sans-serif" font-weight="600" fill="#1D1D1F">${formatRupiah(val)}</text>
         `;
       })
       .join("");
